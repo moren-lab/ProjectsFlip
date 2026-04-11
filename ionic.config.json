@@ -1,0 +1,7 @@
+{
+  "name": "ProjectsFlip",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
