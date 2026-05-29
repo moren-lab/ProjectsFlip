@@ -1,0 +1,214 @@
+<div class="game-container" [class.is-time-mode]="gameService.gameState.mode === 'time'">
+  <div class="background-mesh"></div>
+
+  <!-- 🔝 TOP HEADER -->
+  <div class="game-header">
+    <div class="header-left">
+      <div class="level-badge">LEVEL {{ gameService.gameState.currentLevel }}</div>
+    </div>
+
+    <div class="header-center">
+      <div class="timer-display" *ngIf="gameService.gameState?.mode === 'time'">
+        <ion-icon name="stopwatch-outline"></ion-icon>
+        <span>{{ gameService.timerService.timeLeft }}s</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <!-- SOUND TOGGLE -->
+      <button class="icon-btn sound-btn" (click)="toggleMute()">
+        <ion-icon [name]="audioService.getMuteState() ? 'volume-mute-outline' : 'volume-high-outline'"></ion-icon>
+      </button>
+      <!-- INFO BUTTON -->
+      <button class="icon-btn info-btn" (click)="toggleInfo()">
+        <ion-icon name="help-circle-outline"></ion-icon>
+      </button>
+      <!-- PAUSE BUTTON -->
+      <button class="icon-btn pause-btn" (click)="togglePause()">
+        <ion-icon name="pause-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- ⚔️ BATTLE SCOREBOARD (VS MODE ONLY) -->
+  <div class="battle-scoreboard animate-fade-in" *ngIf="gameService.gameState?.mode === 'vs'">
+    <div class="score-card player" [class.active-turn]="gameService.gameState.turn === 'player'">
+      <div class="score-label">ANDA</div>
+      <div class="score-value">{{ gameService.gameState.playerScore }}</div>
+    </div>
+    
+    <div class="vs-divider">VS</div>
+
+    <div class="score-card computer" [class.active-turn]="gameService.gameState.turn === 'computer'">
+      <div class="score-label">CPU</div>
+      <div class="score-value">{{ gameService.gameState.computerScore }}</div>
+    </div>
+  </div>
+
+  <!-- ❤️ LIVES INDICATOR (FOKUS MODE ONLY) -->
+  <div class="lives-indicator animate-fade-in" *ngIf="gameService.gameState?.mode === 'fokus'">
+    <div class="heart-pill">
+      <ion-icon 
+        *ngFor="let i of [1,2,3,4,5,6]" 
+        [name]="i <= gameService.gameState!.lives! ? 'heart' : 'heart-dislike-outline'"
+        [class.lost]="i > gameService.gameState!.lives!"
+      ></ion-icon>
+    </div>
+  </div>
+
+  <!-- 🎴 GRID BOARD -->
+  <div class="game-board-container">
+    <div class="board" [style.grid-template-columns]="'repeat(' + getColumnCount() + ', 1fr)'">
+      <div 
+        class="card-wrapper" 
+        *ngFor="let card of gameService.gameState?.cards; trackBy: trackByCardId"
+        (click)="gameService.flipCard(card)"
+      >
+        <div class="card-inner" [class.flipped]="card.isFlipped || card.isMatched" [class.matched]="card.isMatched">
+          
+          <!-- FRONT: CONTENT (IMAGE OR EMOJI) -->
+          <div class="card-front">
+            <div class="card-image-glare"></div>
+            
+            <ng-container [ngSwitch]="card.type">
+              <img *ngSwitchCase="'image'" [src]="card.content" />
+              <div *ngSwitchCase="'emoji'" class="emoji-content">{{ card.content }}</div>
+            </ng-container>
+          </div>
+
+          <!-- BACK: PATTERN/? -->
+          <div class="card-back">
+            <div class="pattern"></div>
+            <span class="symbol">?</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⏸ OVERLAY: PAUSE -->
+  <div class="overlay" *ngIf="isPaused">
+    <div class="overlay-glass"></div>
+    <div class="overlay-content animate-pop">
+      <div class="overlay-icon">⏸</div>
+      <h2 class="overlay-title">GAME PAUSED</h2>
+      
+      <div class="overlay-buttons">
+        <button class="btn btn-secondary" (click)="goHome()">
+          <ion-icon name="home-outline"></ion-icon>
+          <span>HOME</span>
+        </button>
+        <button class="btn btn-primary" (click)="togglePause()">
+          <ion-icon name="play-outline"></ion-icon>
+          <span>RESUME</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ℹ OVERLAY: INFO -->
+  <div class="overlay" *ngIf="showInfo">
+    <div class="overlay-glass"></div>
+    <div class="overlay-content animate-pop">
+      <div class="overlay-icon">ℹ</div>
+      <h2 class="overlay-title">TENTANG MODE</h2>
+      
+      <div class="info-text">
+        <p><strong>Mode Santai:</strong> Bermain flipping cards dengan santai tanpa tekanan waktu.</p>
+        <p><strong>Mode Waktu:</strong> Bermain flipping cards dengan batasan waktu tertentu.</p>
+        <p><strong>Mode VS Komputer:</strong> Bertanding melawan Computer. Gunakan memori Anda untuk mengalahkan Computer!</p>
+        <p><strong>Mode Fokus:</strong> Kesempatan terbatas (6 Nyawa). Setiap Kartu yang sama akan memulihkan 1 nyawa!</p>
+      </div>
+
+      <div class="overlay-buttons single">
+        <button class="btn btn-primary" (click)="toggleInfo()">
+          <span>MENGERTI</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⏰ OVERLAY: TIME UP -->
+  <div class="overlay" *ngIf="gameService.gameState?.isTimeUp">
+    <div class="overlay-glass"></div>
+    <div class="overlay-content animate-pop">
+      <div class="overlay-icon">⏰</div>
+      <h2 class="overlay-title">WAKTU HABIS!</h2>
+      <p class="overlay-subtitle">Waktu Anda sudah habis. Coba lagi?</p>
+      
+      <div class="overlay-buttons">
+        <button class="btn btn-secondary" (click)="goHome()">
+          <ion-icon name="home-outline"></ion-icon>
+        </button>
+        <button class="btn btn-secondary" (click)="goLevelSelect()">
+          <ion-icon name="apps-outline"></ion-icon>
+          <span>LEVEL</span>
+        </button>
+        <button class="btn btn-primary" (click)="restartLevel()">
+          <ion-icon name="refresh-outline"></ion-icon>
+          <span>COBA LAGI</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🎉 OVERLAY: LEVEL COMPLETE / WINNER -->
+  <div class="overlay" *ngIf="gameService.isLevelComplete()">
+    <div class="overlay-glass"></div>
+    <div class="overlay-content animate-pop">
+      <div class="celebration-icon" *ngIf="gameService.gameState?.mode !== 'vs' || gameService.gameState.playerScore! >= gameService.gameState.computerScore!">🎉</div>
+      <div class="celebration-icon" *ngIf="gameService.gameState?.mode === 'vs' && gameService.gameState.playerScore! < gameService.gameState.computerScore!">💀</div>
+      
+      <h2 class="overlay-title">
+        {{ gameService.gameState.mode === 'vs' ? 
+           (gameService.gameState.playerScore! > gameService.gameState.computerScore! ? 'ANDA MENANG!' : 
+           (gameService.gameState.playerScore! === gameService.gameState.computerScore! ? 'SERI!' : 'CPU MENANG!')) : 
+           'LEVEL COMPLETE!' }}
+      </h2>
+      <p class="overlay-subtitle">
+        {{ gameService.gameState.mode === 'vs' ? 
+           'Skor: ' + gameService.gameState.playerScore + ' - ' + gameService.gameState.computerScore : 
+           'Kerja bagus! Siap untuk tantangan berikutnya?' }}
+      </p>
+      
+      <div class="overlay-buttons">
+        <button class="btn btn-secondary" (click)="goHome()">
+          <ion-icon name="home-outline"></ion-icon>
+        </button>
+        <button class="btn btn-secondary" (click)="goLevelSelect()">
+          <ion-icon name="apps-outline"></ion-icon>
+          <span>LEVEL</span>
+        </button>
+        <button class="btn btn-primary" (click)="nextLevel()">
+          <span>{{ gameService.gameState.mode === 'vs' ? 'MAINKAN LAGI' : 'NEXT' }}</span>
+          <ion-icon name="arrow-forward-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 💔 OVERLAY: GAME OVER (FOKUS MODE) -->
+  <div class="overlay" *ngIf="gameService.gameState?.isGameOver">
+    <div class="overlay-glass"></div>
+    <div class="overlay-content animate-pop">
+      <div class="overlay-icon">💔</div>
+      <h2 class="overlay-title">GAME OVER!</h2>
+      <p class="overlay-subtitle">Nyawa Anda habis. Tetap fokus dan coba lagi!</p>
+      
+      <div class="overlay-buttons">
+        <button class="btn btn-secondary" (click)="goHome()">
+          <ion-icon name="home-outline"></ion-icon>
+        </button>
+        <button class="btn btn-secondary" (click)="goLevelSelect()">
+          <ion-icon name="apps-outline"></ion-icon>
+          <span>LEVEL</span>
+        </button>
+        <button class="btn btn-primary" (click)="restartLevel()">
+          <ion-icon name="refresh-outline"></ion-icon>
+          <span>COBA LAGI</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

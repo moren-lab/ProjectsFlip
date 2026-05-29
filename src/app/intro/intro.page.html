@@ -1,0 +1,22 @@
+<div class="intro-container">
+  <div class="background-animation"></div>
+  
+  <div class="content">
+    <div class="logo-wrapper">
+      <div class="glow"></div>
+      <h1 class="logo-text">FLIP</h1>
+      <h2 class="sub-logo">THE SAME CARDS</h2>
+    </div>
+
+    <div class="loading-bar">
+      <div class="progress"></div>
+    </div>
+
+    <button class="start-btn" *ngIf="isLoaded" (click)="goToHome()">
+      <span>PLAY</span>
+      <div class="btn-glow"></div>
+    </button>
+  </div>
+
+  <div class="vignette"></div>
+</div>

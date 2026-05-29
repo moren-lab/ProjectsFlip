@@ -1,20 +1,100 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
+<div class="home-container">
+  <div class="background-aurora"></div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+  <div class="header-section">
+    <h1 class="title">PILIH MODE</h1>
+    <p class="subtitle">Pilih tantangan Anda hari ini</p>
   </div>
-</ion-content>
+
+  <div class="mode-grid">
+    <!-- MODE SANTAI -->
+    <div class="mode-card relax" (click)="openLevelSelect('relax')">
+      <div class="card-glass"></div>
+      <div class="icon-wrapper">
+        <ion-icon name="leaf-outline"></ion-icon>
+      </div>
+      <div class="card-content">
+        <h3>Mode Santai</h3>
+        <p>Bermain tanpa batas waktu. Cocok untuk melatih memori dengan tenang.</p>
+      </div>
+      <div class="neon-line"></div>
+    </div>
+
+    <!-- MODE WAKTU -->
+    <div class="mode-card time" (click)="openLevelSelect('time')">
+      <div class="card-glass"></div>
+      <div class="icon-wrapper">
+        <ion-icon name="timer-outline"></ion-icon>
+      </div>
+      <div class="card-content">
+        <h3>Mode Waktu</h3>
+        <p>Tantang diri Anda melawan waktu. Seberapa cepat Anda bisa menyelesaikannya?</p>
+      </div>
+      <div class="neon-line"></div>
+    </div>
+
+    <!-- MODE VS COMPUTER -->
+    <div class="mode-card vs" (click)="openLevelSelect('vs')">
+      <div class="card-glass"></div>
+      <div class="icon-wrapper">
+        <ion-icon name="desktop-outline"></ion-icon>
+      </div>
+      <div class="card-content">
+        <h3>Mode VS Komputer</h3>
+        <p>Bertanding melawan AI. Gunakan memori Anda untuk mengalahkan komputer!</p>
+      </div>
+      <div class="neon-line"></div>
+    </div>
+
+    <!-- MODE FOKUS -->
+    <div class="mode-card fokus" (click)="openLevelSelect('fokus')">
+      <div class="card-glass"></div>
+      <div class="icon-wrapper">
+        <ion-icon name="eye-outline"></ion-icon>
+      </div>
+      <div class="card-content">
+        <h3>Mode Fokus</h3>
+        <p>Kesempatan terbatas. Pastikan setiap pilihan Anda tepat!</p>
+      </div>
+      <div class="neon-line"></div>
+    </div>
+    </div>
+
+  <!-- 🔊 SOUND TOGGLE -->
+  <div class="sound-control">
+    <button class="icon-btn" (click)="toggleMute()">
+      <ion-icon [name]="audioService.getMuteState() ? 'volume-mute-outline' : 'volume-high-outline'"></ion-icon>
+    </button>
+  </div>
+
+  <!-- 🔢 LEVEL SELECTION MODAL -->
+  <div class="overlay" *ngIf="isLevelModalOpen">
+    <div class="overlay-glass" (click)="closeLevelSelect()"></div>
+    <div class="level-modal animate-pop">
+      <div class="modal-header">
+        <h2 class="modal-title">PILIH LEVEL</h2>
+        <p class="modal-subtitle">{{ selectedMode | uppercase }} MODE</p>
+      </div>
+
+      <div class="levels-grid">
+        <div 
+          *ngFor="let level of levelsArray" 
+          class="level-item"
+          [class.locked]="level > progressService.getLevel(selectedMode)"
+          (click)="selectLevel(level)"
+        >
+          <span *ngIf="level <= progressService.getLevel(selectedMode)">{{ level }}</span>
+          <ion-icon *ngIf="level > progressService.getLevel(selectedMode)" name="lock-closed-outline"></ion-icon>
+        </div>
+      </div>
+
+      <button class="btn-close" (click)="closeLevelSelect()">
+        <span>KEMBALI</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="footer-decor">
+    <div class="circle"></div>
+  </div>
+</div>
